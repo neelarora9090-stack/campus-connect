@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Connect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ============ AUTH SCREEN ============ -->
+  <section id="auth" class="auth hidden">
+    <div class="auth-brand">
+      <div class="logo">CC</div>
+      <h1>Campus Connect</h1>
+      <p>One place for your college conversations: class channels, direct messages and the official notice board, all in real time.</p>
+      <ul>
+        <li><span>#</span> Topic channels for every batch and club</li>
+        <li><span>@</span> Private one-to-one messaging</li>
+        <li><span>!</span> Faculty notice board with live updates</li>
+      </ul>
+    </div>
+
+    <div class="auth-card">
+      <div class="tabs">
+        <button class="tab active" data-tab="login">Log in</button>
+        <button class="tab" data-tab="register">Sign up</button>
+      </div>
+
+      <form id="loginForm" class="form">
+        <label>Email<input name="email" type="email" required placeholder="you@college.edu" /></label>
+        <label>Password<input name="password" type="password" required placeholder="••••••" /></label>
+        <button class="btn primary" type="submit">Log in</button>
+      </form>
+
+      <form id="registerForm" class="form hidden">
+        <label>Full name<input name="name" required placeholder="Your name" /></label>
+        <label>Email<input name="email" type="email" required placeholder="you@college.edu" /></label>
+        <label>Password<input name="password" type="password" minlength="6" required placeholder="Min 6 characters" /></label>
+        <div class="row">
+          <label>Role
+            <select name="role">
+              <option value="student">Student</option>
+              <option value="faculty">Faculty</option>
+            </select>
+          </label>
+          <label>Course / Dept<input name="course" placeholder="e.g. BCA 5E" /></label>
+        </div>
+        <button class="btn primary" type="submit">Create account</button>
+      </form>
+      <p id="authError" class="error"></p>
+    </div>
+  </section>
+
+  <!-- ============ MAIN APP ============ -->
+  <section id="app" class="app hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="side-head">
+        <div class="logo sm">CC</div>
+        <strong>Campus Connect</strong>
+      </div>
+
+      <button class="nav-item notice-link" data-view="notices">
+        <span class="ico">!</span> Notice Board <span class="badge hidden" id="noticeBadge">new</span>
+      </button>
+
+      <div class="side-section">
+        <div class="side-title">Channels <button id="addChannelBtn" class="icon-btn" title="New channel">+</button></div>
+        <div id="channelList"></div>
+      </div>
+
+      <div class="side-section grow">
+        <div class="side-title">Direct messages</div>
+        <input id="userSearch" class="search" placeholder="Search people..." />
+        <div id="userList"></div>
+      </div>
+
+      <div class="me">
+        <div class="avatar" id="meAvatar"></div>
+        <div class="me-info">
+          <strong id="meName"></strong>
+          <small id="meRole"></small>
+        </div>
+        <button id="logoutBtn" class="icon-btn" title="Log out">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="chat-head">
+        <button id="menuBtn" class="icon-btn menu">☰</button>
+        <div>
+          <h2 id="chatTitle"></h2>
+          <small id="chatSub"></small>
+        </div>
+      </header>
+
+      <!-- chat view -->
+      <div id="chatView" class="chat-view">
+        <div id="messages" class="messages"></div>
+        <div id="typing" class="typing"></div>
+        <form id="msgForm" class="composer">
+          <input id="msgInput" autocomplete="off" placeholder="Type a message..." maxlength="2000" />
+          <button class="btn primary" type="submit">Send</button>
+        </form>
+        <p id="readOnlyNote" class="readonly hidden">Only faculty can post in this channel.</p>
+      </div>
+
+      <!-- notice board view -->
+      <div id="noticeView" class="notice-view hidden">
+        <form id="noticeForm" class="notice-form hidden">
+          <h3>Post a notice</h3>
+          <input name="title" required maxlength="120" placeholder="Title" />
+          <select name="category">
+            <option>General</option><option>Exam</option><option>Event</option>
+            <option>Placement</option><option>Holiday</option><option>Assignment</option>
+          </select>
+          <textarea name="body" required rows="3" placeholder="Details..."></textarea>
+          <button class="btn primary" type="submit">Publish notice</button>
+        </form>
+        <div id="noticeList" class="notice-list"></div>
+      </div>
+    </main>
+  </section>
+
+  <!-- new channel modal -->
+  <div id="modal" class="modal hidden">
+    <form id="channelForm" class="modal-card">
+      <h3>Create a channel</h3>
+      <input name="name" required maxlength="30" placeholder="channel-name" />
+      <input name="description" maxlength="120" placeholder="What is it about? (optional)" />
+      <div class="modal-actions">
+        <button type="button" class="btn" id="cancelModal">Cancel</button>
+        <button class="btn primary" type="submit">Create</button>
+      </div>
+      <p class="error" id="channelError"></p>
+    </form>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
